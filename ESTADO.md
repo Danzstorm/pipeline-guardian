@@ -1,5 +1,18 @@
 # Punto de partida
 
+## Repositorio
+Público en https://github.com/Danzstorm/pipeline-guardian. `main` está protegida: exige PR, el check `local` en verde, la aprobación de un code owner y resolver las conversaciones (los administradores quedan exentos). `CODEOWNERS` cubre contratos, pruebas, assertions, el control del productor, `.github` y `AGENTS.md`. Secret scanning y protección de push activos. El estado de Terraform, `terraform.tfvars` y `local-data/` no se versionan.
+
+## Entrega 4 · Agente — verificada con Gemini real (19/12/2026)
+- `src/agent/tools.py` define siete herramientas atadas al incidente autorizado; el modelo no elige recursos. El servidor aplica 10 llamadas, 2 propuestas y un plazo. La equivalencia se exige por el campo `meaning` del contrato (`contracts/sales-orders.json`, versión legible por máquina de `02-contrato.md`), nunca por el nombre. El candidato solo reescribe el bloque `MAPPING` de `dataform/includes/amount.js`, y solo se puede proponer el último hash validado sin regresiones. Ninguna herramienta publica.
+- `src/agent/session.py` deduplica por `incident_id`. Un modelo que falla o no responde escala, y las etapas que no son ASSERTION escalan sin consultar al modelo. La traza guarda herramientas, argumentos y estado, sin datos de clientes.
+- `src/agent/adk.py` es el adaptador de ADK 2.17.1 (`MODEL_ID`). `src/agent/sandbox.py` contiene el perfilador de BigQuery (solo conteos, vía `JSON_KEYS`) y el validador Dataform con sufijo `sbx_<hash>`, que borra el sandbox al terminar. CLI: `python -m src.agent`.
+- Pruebas: `tests/test_agent.py` (13: contrato ausente, nombre parecido con otro significado, dos propuestas fallidas, modelo sin respuesta, reincidencia, presupuesto, plazo, regresión, evidencia válida) y `tests/test_agent_adk.py` (3). Suite: 67 OK. El CI instala `requirements-agent.txt`.
+- **Ejecución real** con `gemini-3.8-flash` en Vertex AI (`GOOGLE_CLOUD_LOCATION=global`; en `us-central1` devuelve 404) contra BigQuery y Dataform reales:
+  - `sales-b-001`: Gemini leyó el fallo, el perfil, la transformación y el contrato v2 y v1, validó `2 -> amount` y envió la propuesta (7 llamadas, 1 propuesta). Sandbox: A 150, B 200, C bloqueado; referencia: A 150, B y C bloqueados.
+  - `sales-b-002` con el contrato sin v2: escaló tras `read_contract(2)` = missing, sin validar ni proponer (5 llamadas).
+- Pendiente: la propuesta se guarda en un JSON; abrir el PR real con GitHub App es la entrega 5. `ops.incidents` sigue en memoria (`IncidentRegistry`). El agente todavía no está desplegado en Cloud Run ni lo invoca Workflows. Se habilitó `aiplatform.googleapis.com` vía Terraform.
+
 ## Entrega 3 · Calidad con Dataform — verificada en BigQuery real (19/12/2026)
 Proyecto en `dataform/` (Dataform core 3.2.1, `workflow_settings.yaml`). El lote llega por la variable `batch`, validada en `includes/batch.js`: un valor distinto de A, B o C no compila. Fuentes declaradas: `bronze.orders_raw` y `bronze.loads`. `ops.producer_controls` contiene el control del productor (A: 2 y S/ 150; B: 2 y S/ 200; C sin total certificado).
 

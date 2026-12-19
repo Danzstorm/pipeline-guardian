@@ -64,7 +64,9 @@ class CloudManifestTests(unittest.TestCase):
         with TestClient(app) as api:
             def dispatch(request):
                 calls.append(request.headers.get('authorization'))
-                return api.get(str(request.url.path), params=request.url.params)
+                response = api.get(str(request.url.path), params=dict(request.url.params))
+                return httpx.Response(response.status_code, content=response.content,
+                                      headers=dict(response.headers))
             result = run_landing('https://api.example', 'https://audience.example', source, landing,
                                  'A', generation, lambda audience: audiences.append(audience) or 'token',
                                  httpx.MockTransport(dispatch))

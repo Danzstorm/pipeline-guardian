@@ -17,6 +17,7 @@ data "google_project" "current" {}
 
 locals {
   apis = [
+    "aiplatform.googleapis.com",
     "artifactregistry.googleapis.com",
     "bigquery.googleapis.com",
     "billingbudgets.googleapis.com",

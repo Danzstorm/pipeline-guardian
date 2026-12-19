@@ -1,0 +1,19 @@
+{
+  "contract_id": "sales-orders",
+  "owner": "ventas",
+  "document": "contracts/02-contrato.md",
+  "versions": {
+    "1": {
+      "field": "total_amount",
+      "json_type": "number",
+      "meaning": "final_charged_total_tax_included",
+      "currency": "PEN"
+    },
+    "2": {
+      "field": "amount",
+      "json_type": "decimal_string",
+      "meaning": "final_charged_total_tax_included",
+      "currency": "PEN"
+    }
+  }
+}
