@@ -1,0 +1,5 @@
+project_id     = "airflow-pipeline-project"
+region         = "us-central1"
+source_bucket  = "airflow-pipeline-project-pg-source"
+landing_bucket = "airflow-pipeline-project-pg-landing"
+# billing_account = "XXXXXX-XXXXXX-XXXXXX"

@@ -1,0 +1,7 @@
+defaultProject: airflow-pipeline-project
+defaultLocation: us-central1
+defaultDataset: staging
+defaultAssertionDataset: ops
+dataformCoreVersion: 3.2.1
+vars:
+  batch: ""

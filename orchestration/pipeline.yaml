@@ -1,0 +1,124 @@
+# Pipeline Guardian, stages 03 to 08. Input: {"batch": "A" | "B" | "C"}.
+# Every stage is idempotent (create-only objects, registry-guarded MERGE), so a
+# duplicated or retried execution converges to the same result instead of duplicating data.
+# Manifests are create-only and never overwritten, so reading their generation
+# after the writing job reached a terminal state pins the exact version produced.
+main:
+  params: [input]
+  steps:
+    - init:
+        assign:
+          - project: ${sys.get_env("GOOGLE_CLOUD_PROJECT_ID")}
+          - region: ${sys.get_env("GOOGLE_CLOUD_LOCATION")}
+          - source_bucket: ${sys.get_env("SOURCE_BUCKET")}
+          - landing_bucket: ${sys.get_env("LANDING_BUCKET")}
+          - api_url: ${sys.get_env("API_URL")}
+          - dataset: ${sys.get_env("BRONZE_DATASET")}
+          - bq_location: ${sys.get_env("BQ_LOCATION")}
+          - jobs: ${"projects/" + project + "/locations/" + region + "/jobs/"}
+          - batch: ${input.batch}
+          - manifest_object: ${text.url_encode("orders/" + batch + "/manifest.json")}
+          - stage: "validate"
+          - source_manifest: null
+          - landing_manifest: null
+    - validate_batch:
+        switch:
+          - condition: ${not(batch in ["A", "B", "C"])}
+            raise: ${"Unknown batch " + batch}
+    - run_stages:
+        try:
+          steps:
+            - stage_03_generate:
+                assign:
+                  - stage: "03-generate"
+            - generate:
+                call: googleapis.run.v2.projects.locations.jobs.run
+                args:
+                  name: ${jobs + "pg-generator"}
+                  body:
+                    overrides:
+                      containerOverrides:
+                        - args:
+                            - ${batch}
+                            - "--bucket"
+                            - ${source_bucket}
+            - stage_04_source_manifest:
+                assign:
+                  - stage: "04-source-manifest"
+            - read_source_manifest:
+                call: googleapis.storage.v1.objects.get
+                args:
+                  bucket: ${source_bucket}
+                  object: ${manifest_object}
+                result: source_manifest
+            - stage_06_extract:
+                assign:
+                  - stage: "06-extract"
+            - extract:
+                call: googleapis.run.v2.projects.locations.jobs.run
+                args:
+                  name: ${jobs + "pg-extractor"}
+                  body:
+                    overrides:
+                      containerOverrides:
+                        - args:
+                            - ${batch}
+                            - "--bucket"
+                            - ${source_bucket}
+                            - "--manifest-generation"
+                            - ${source_manifest.generation}
+                            - "--api-url"
+                            - ${api_url}
+                            - "--audience"
+                            - ${api_url}
+                            - "--landing-bucket"
+                            - ${landing_bucket}
+            - stage_07_landing_manifest:
+                assign:
+                  - stage: "07-landing-manifest"
+            - read_landing_manifest:
+                call: googleapis.storage.v1.objects.get
+                args:
+                  bucket: ${landing_bucket}
+                  object: ${manifest_object}
+                result: landing_manifest
+            - stage_08_load:
+                assign:
+                  - stage: "08-load"
+            - load:
+                call: googleapis.run.v2.projects.locations.jobs.run
+                args:
+                  name: ${jobs + "pg-loader"}
+                  body:
+                    overrides:
+                      containerOverrides:
+                        - args:
+                            - ${batch}
+                            - "--landing-bucket"
+                            - ${landing_bucket}
+                            - "--manifest-generation"
+                            - ${landing_manifest.generation}
+                            - "--dataset"
+                            - ${dataset}
+                            - "--location"
+                            - ${bq_location}
+        except:
+          as: error
+          steps:
+            - log_failure:
+                call: sys.log
+                args:
+                  severity: ERROR
+                  json:
+                    event: stage_failed
+                    batch: ${batch}
+                    stage: ${stage}
+                    error: ${error}
+            - fail:
+                raise: ${error}
+    - done:
+        return:
+          batch: ${batch}
+          source_manifest_generation: ${source_manifest.generation}
+          landing_manifest_generation: ${landing_manifest.generation}
+          status: bronze_loaded

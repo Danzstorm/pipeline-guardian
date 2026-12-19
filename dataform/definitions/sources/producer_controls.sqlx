@@ -1,0 +1,9 @@
+config {
+  type: "table",
+  schema: "ops",
+  description: "Independent producer control from contracts/02-contrato.md. C has no certified total. Changes require sales team review, never an agent proposal."
+}
+
+SELECT 'A' AS batch_id, 2 AS row_count, NUMERIC '150.00' AS total_amount, 'PEN' AS currency
+UNION ALL
+SELECT 'B', 2, NUMERIC '200.00', 'PEN'

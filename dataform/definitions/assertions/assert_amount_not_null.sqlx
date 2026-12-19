@@ -1,0 +1,5 @@
+config { type: "assertion", description: "The normalized amount exists and is non-negative. NULL is never treated as zero." }
+
+SELECT order_id, source_version, total_amount
+FROM ${ref("stg_orders")}
+WHERE total_amount IS NULL OR total_amount < 0

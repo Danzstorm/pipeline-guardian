@@ -1,0 +1,2 @@
+# Contrato de ejecución
+Cloud Scheduler inicia Workflows a las 03:00 en America/Lima. El disparo manual usa el mismo flujo. Deduplica por fecha y turno. Espera cada estado terminal antes de avanzar. Ejecuta generación, extracción, carga, Dataform y publicación condicionada. Registra fallos confirmados por lote y etapa. Envía solo incidentes nuevos al agente. Al reprocesar un lote aprobado reutiliza Bronze.

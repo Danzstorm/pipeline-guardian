@@ -1,0 +1,16 @@
+config {
+  type: "table",
+  schema: "staging",
+  description: "One batch from Bronze, selected by the validated batch variable. Batches run sequentially."
+}
+
+SELECT
+  batch_id,
+  source_version,
+  JSON_VALUE(payload, '$.order_id') AS order_id,
+  JSON_VALUE(payload, '$.currency') AS currency,
+  JSON_VALUE(payload, '$.status') AS status,
+  ${amount.expression("payload")} AS total_amount,
+  payload
+FROM ${ref("orders_raw")}
+WHERE batch_id = '${batch.id}'

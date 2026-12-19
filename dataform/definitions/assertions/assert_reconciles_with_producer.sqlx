@@ -1,0 +1,18 @@
+config { type: "assertion", description: "Count and total match the independent producer control; a batch without certified total fails." }
+
+WITH expected AS (SELECT '${batch.id}' AS batch_id),
+staged AS (
+  SELECT COUNT(*) AS staged_rows,
+         COUNTIF(total_amount IS NULL) AS missing_amounts,
+         SUM(total_amount) AS staged_total
+  FROM ${ref("stg_orders")}
+)
+SELECT e.batch_id, c.row_count, c.total_amount AS certified_total,
+       s.staged_rows, s.missing_amounts, s.staged_total
+FROM expected e
+LEFT JOIN ${ref("producer_controls")} c ON c.batch_id = e.batch_id
+CROSS JOIN staged s
+WHERE c.total_amount IS NULL
+   OR s.missing_amounts > 0
+   OR s.staged_rows != c.row_count
+   OR s.staged_total IS DISTINCT FROM c.total_amount

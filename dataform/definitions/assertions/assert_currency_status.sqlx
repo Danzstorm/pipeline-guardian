@@ -1,0 +1,5 @@
+config { type: "assertion", description: "Only completed orders in PEN." }
+
+SELECT order_id, currency, status
+FROM ${ref("stg_orders")}
+WHERE currency IS DISTINCT FROM 'PEN' OR status IS DISTINCT FROM 'completed'

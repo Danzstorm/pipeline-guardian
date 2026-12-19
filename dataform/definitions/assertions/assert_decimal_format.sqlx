@@ -1,0 +1,11 @@
+config { type: "assertion", description: "Source amounts are non-negative decimals with at most two places, in the field of their version." }
+
+SELECT order_id, source_version,
+       COALESCE(JSON_VALUE(payload, '$.total_amount'), JSON_VALUE(payload, '$.amount')) AS raw_amount
+FROM ${ref("stg_orders")}
+WHERE NOT COALESCE(REGEXP_CONTAINS(
+  CASE source_version
+    WHEN 1 THEN JSON_VALUE(payload, '$.total_amount')
+    WHEN 2 THEN JSON_VALUE(payload, '$.amount')
+  END,
+  r'^[0-9]+(\.[0-9]{1,2})?$'), FALSE)

@@ -1,0 +1,1 @@
+Lee AGENTS.md, README.md, ESTADO.md y prompts/FASES.md. Ejecuta la base local y completa la entrega 1 ahora. Implementa el código y las pruebas, no te quedes en el plan. Usa los datos existentes. No despliegues ni solicites credenciales. Actualiza ESTADO.md y deja los comandos para reproducir el resultado.

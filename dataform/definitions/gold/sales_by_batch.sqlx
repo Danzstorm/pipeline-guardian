@@ -1,0 +1,12 @@
+config {
+  type: "incremental",
+  schema: "gold",
+  uniqueKey: ["batch_id", "currency"],
+  description: "Reconciled sales per batch, recomputed from Silver on every run, never added to the previous total."
+}
+
+SELECT batch_id, currency, COUNT(*) AS orders, SUM(total_amount) AS total_amount,
+       CURRENT_TIMESTAMP() AS published_at
+FROM ${ref("orders")}
+WHERE batch_id = '${batch.id}'
+GROUP BY batch_id, currency

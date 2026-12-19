@@ -1,0 +1,6 @@
+config { type: "assertion", description: "An order_id never belongs to another batch in Bronze." }
+
+SELECT s.order_id, s.batch_id, r.batch_id AS other_batch_id
+FROM ${ref("stg_orders")} s
+JOIN ${ref("orders_raw")} r ON r.order_id = s.order_id
+WHERE r.batch_id != s.batch_id

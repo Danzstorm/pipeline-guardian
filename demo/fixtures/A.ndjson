@@ -1,0 +1,2 @@
+{"batch_id": "A", "source_version": 1, "payload": {"order_id": "A1", "currency": "PEN", "status": "completed", "total_amount": 100}}
+{"batch_id": "A", "source_version": 1, "payload": {"order_id": "A2", "currency": "PEN", "status": "completed", "total_amount": 50}}

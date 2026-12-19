@@ -1,0 +1,10 @@
+config { type: "assertion", description: "Each contract version carries exactly its authorized field with the contracted JSON type; unknown versions fail." }
+
+SELECT order_id, source_version,
+       JSON_TYPE(payload.total_amount) AS total_amount_type,
+       JSON_TYPE(payload.amount) AS amount_type
+FROM ${ref("stg_orders")}
+WHERE NOT COALESCE(
+  (source_version = 1 AND JSON_TYPE(payload.total_amount) = 'number' AND payload.amount IS NULL)
+  OR (source_version = 2 AND JSON_TYPE(payload.amount) = 'string' AND payload.total_amount IS NULL),
+  FALSE)

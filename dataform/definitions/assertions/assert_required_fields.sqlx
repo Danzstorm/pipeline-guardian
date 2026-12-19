@@ -1,0 +1,7 @@
+config { type: "assertion", description: "order_id, currency and status are present and non-empty." }
+
+SELECT order_id, currency, status
+FROM ${ref("stg_orders")}
+WHERE NULLIF(TRIM(order_id), '') IS NULL
+   OR NULLIF(TRIM(currency), '') IS NULL
+   OR NULLIF(TRIM(status), '') IS NULL

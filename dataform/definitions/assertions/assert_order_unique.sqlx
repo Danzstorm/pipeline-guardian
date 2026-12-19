@@ -1,0 +1,6 @@
+config { type: "assertion", description: "order_id is unique within the batch." }
+
+SELECT order_id, COUNT(*) AS rows_with_id
+FROM ${ref("stg_orders")}
+GROUP BY order_id
+HAVING COUNT(*) > 1

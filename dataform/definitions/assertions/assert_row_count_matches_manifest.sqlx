@@ -1,0 +1,9 @@
+config { type: "assertion", description: "The batch has a Bronze load record and staging holds exactly its row_count; empty or unregistered batches fail." }
+
+WITH expected AS (SELECT '${batch.id}' AS batch_id),
+staged AS (SELECT COUNT(*) AS staged_rows FROM ${ref("stg_orders")})
+SELECT e.batch_id, l.row_count, s.staged_rows
+FROM expected e
+LEFT JOIN ${ref("loads")} l ON l.batch_id = e.batch_id
+CROSS JOIN staged s
+WHERE l.row_count IS NULL OR s.staged_rows = 0 OR s.staged_rows != l.row_count

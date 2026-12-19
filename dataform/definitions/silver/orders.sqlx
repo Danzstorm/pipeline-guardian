@@ -1,0 +1,22 @@
+config {
+  type: "incremental",
+  schema: "silver",
+  uniqueKey: ["order_id"],
+  description: "Unique published orders. Runs only when every batch assertion passes.",
+  dependencies: [
+    "assert_order_unique",
+    "assert_order_single_batch",
+    "assert_required_fields",
+    "assert_contract_types",
+    "assert_decimal_format",
+    "assert_currency_status",
+    "assert_amount_not_null",
+    "assert_row_count_matches_manifest",
+    "assert_reconciles_with_producer"
+  ],
+  bigquery: { clusterBy: ["batch_id"] }
+}
+
+SELECT batch_id, source_version, order_id, currency, status, total_amount,
+       CURRENT_TIMESTAMP() AS published_at
+FROM ${ref("stg_orders")}
